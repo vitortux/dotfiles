@@ -7,10 +7,11 @@
   "margin-right": 12,
   "spacing": 4,
 
-  "modules-left": ["hyprland/workspaces"],
+  "modules-left": ["hyprland/workspaces", "custom/media"],
   "modules-center": ["clock"],
   "modules-right": [
     "power-profiles-daemon",
+    "idle_inhibitor",
     "cpu",
     "memory",
     "temperature",
@@ -28,6 +29,15 @@
     "sort-by-number": true,
   },
 
+  "custom/media": {
+    "format": "  {text}",
+    "exec": "playerctl metadata --format '{{artist}} - {{title}}'",
+    "exec-if": "playerctl status >/dev/null 2>&1",
+    "interval": 2,
+    "max-length": 40,
+    "escape": true,
+  },
+
   "clock": {
     "format": "{:%d/%m · %H:%M}",
     "format-alt": "{:%H:%M}",
@@ -38,7 +48,7 @@
       "format": {
         "months": "<span color='#7aa2f7'><b>{}</b></span>",
         "days": "<span color='#c0caf5'>{}</span>",
-        "weeks": "<span color='#565f89'>W{}</span>",
+        "weeks": "<span color='#545c7e'>W{}</span>",
         "weekdays": "<span color='#bb9af7'><b>{}</b></span>",
         "today": "<span background='#7aa2f7' foreground='#1a1b26'><b><u>{}</u></b></span>",
       },
@@ -51,7 +61,7 @@
     "format-source": " {volume}%",
     "format-source-muted": " muted",
     "format-icons": {
-      "default": ["", "", ""],
+      "default": [" ", " ", " "],
     },
     "scroll-step": 5,
     "on-click": "pavucontrol",
@@ -74,13 +84,23 @@
     },
   },
 
+  "idle_inhibitor": {
+    "format": "{icon}",
+    "align": 0.5,
+    "justify": "center",
+    "format-icons": {
+      "activated": "󰈈",
+      "deactivated": "󰈉",
+    },
+  },
+
   "cpu": {
     "format": "{usage}% ",
     "tooltip": false,
   },
 
   "memory": {
-    "format": "{used}/{total} ",
+    "format": "{used:0.2f}/{total:0.2f} ",
   },
 
   "temperature": {

@@ -89,4 +89,5 @@ return function(programs)
     -- Waybar controls and theme picker.
     hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("pkill -x waybar || waybar"))
     hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("$HOME/.config/themes/switch-theme.sh"))
+    hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("$HOME/.config/themes/select-wallpaper.sh"))
 end

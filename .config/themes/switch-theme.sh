@@ -4,6 +4,8 @@ set -eu
 
 themes_root="$HOME/.config/themes"
 waybar_config_dir="$HOME/.config/waybar"
+kitty_config_dir="$HOME/.config/kitty"
+rofi_config_dir="$HOME/.config/rofi"
 
 fail() {
     printf 'hypr-theme: %s\n' "$*" >&2
@@ -55,18 +57,24 @@ validate_theme() {
     esac
 
     selected_theme_dir="$themes_root/$selected_theme"
-hypr_theme_config="$selected_theme_dir/hypr/theme.lua"
+    hypr_theme_config="$selected_theme_dir/hypr/theme.lua"
     waybar_theme_config="$selected_theme_dir/waybar/config.jsonc"
     waybar_theme_style="$selected_theme_dir/waybar/style.css"
+    kitty_theme_config="$selected_theme_dir/kitty/theme.conf"
+    rofi_theme_config="$selected_theme_dir/rofi/config.rasi"
 
     [ -f "$hypr_theme_config" ] ||
         fail "Módulo Lua do tema não encontrado: $hypr_theme_config"
     [ -f "$waybar_theme_config" ] ||
         fail "Configuração Waybar não encontrada: $waybar_theme_config"
+    [ -f "$kitty_theme_config" ] ||
+        fail "Tema Kitty não encontrado: $kitty_theme_config"
+    [ -f "$rofi_theme_config" ] ||
+        fail "Tema Rofi não encontrado: $rofi_theme_config"
 }
 
 activate_theme() {
-    # O link current seleciona o pacote de tema para ambos os aplicativos.
+    # O link current seleciona o pacote de tema para todos os aplicativos integrados.
     ln -sfnT "$selected_theme" "$themes_root/current"
 
     # O Waybar procura config.jsonc e style.css em ~/.config/waybar.
@@ -81,6 +89,17 @@ activate_theme() {
     else
         rm -f "$waybar_config_dir/style.css"
     fi
+
+    # O kitty.conf inclui current-theme.conf; o link seleciona o tema atual.
+    ln -sfnT \
+        "../themes/current/kitty/theme.conf" \
+        "$kitty_config_dir/current-theme.conf"
+
+    # O Rofi lê config.rasi ao abrir; cada invocação usará o tema atual.
+    mkdir -p "$rofi_config_dir"
+    ln -sfnT \
+        "../themes/current/rofi/config.rasi" \
+        "$rofi_config_dir/config.rasi"
 }
 
 reload_desktop() {
@@ -90,6 +109,14 @@ reload_desktop() {
         pkill -USR2 -x waybar || true
     else
         waybar >/dev/null 2>&1 &
+    fi
+
+    # Kitty recarrega a configuração ao receber SIGUSR1.
+    pkill -USR1 -x kitty 2>/dev/null || true
+
+    # Temas sem wallpaper próprio mantêm a imagem atual.
+    if ! "$themes_root/apply-wallpaper.sh"; then
+        printf 'hypr-theme: não foi possível aplicar o wallpaper.\n' >&2
     fi
 }
 

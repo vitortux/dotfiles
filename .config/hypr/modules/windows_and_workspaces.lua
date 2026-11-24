@@ -56,3 +56,9 @@ hl.window_rule({
     size = "400 225",
     move = "100%-420 100%-245",
 })
+
+return function(theme_layer_rules)
+    for _, rule in ipairs(theme_layer_rules or {}) do
+        hl.layer_rule(rule)
+    end
+end

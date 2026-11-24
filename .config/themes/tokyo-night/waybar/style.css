@@ -1,11 +1,11 @@
 @define-color bg       #1a1b26;
 @define-color fg       #c0caf5;
-@define-color muted    #565f89;
+@define-color muted    #545c7e;
 @define-color blue     #7aa2f7;
 @define-color purple   #bb9af7;
 @define-color green    #9ece6a;
 @define-color red      #f7768e;
-@define-color surface  #24283b;
+@define-color surface  #292e42;
 
 * {
   font-family: "JetBrainsMono Nerd Font";
@@ -64,6 +64,8 @@ window#waybar {
 
 #pulseaudio,
 #power-profiles-daemon,
+#idle_inhibitor,
+#custom-media,
 #cpu,
 #memory,
 #temperature,
@@ -80,10 +82,26 @@ window#waybar {
   color: @purple;
 }
 
+#custom-media {
+  color: @purple;
+}
+
 #power-profiles-daemon {
   font-family: "JetBrainsMono Nerd Font Mono";
   font-size: 18px;
   min-width: 18px;
+}
+
+#idle_inhibitor {
+  min-width: 18px;
+}
+
+#idle_inhibitor.activated {
+  color: @green;
+}
+
+#idle_inhibitor.deactivated {
+  color: @muted;
 }
 
 #pulseaudio.muted {

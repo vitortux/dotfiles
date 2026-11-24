@@ -140,7 +140,7 @@
     "tooltip": false,
   },
   "memory": {
-    "format": "{used}/{total} ",
+    "format": "{used:0.2f}/{total:0.2f} ",
   },
   "temperature": {
     // "thermal-zone": 2,
