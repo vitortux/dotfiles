@@ -65,6 +65,14 @@ return function(programs)
     -- Rofi launcher on Super+Space (the template uses Super+R).
     hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(programs.menu .. " -show drun -show-icons"))
     hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("hyprlock"))
+    hl.bind(mainMod .. " + D", function()
+        local discord = hl.get_window("class:^[Dd]iscord$")
+        if discord then
+            hl.dispatch(hl.dsp.focus({ window = discord }))
+        else
+            hl.dispatch(hl.dsp.exec_cmd("command -v discord >/dev/null 2>&1 && discord"))
+        end
+    end)
 
     -- Swap windows with Super+Shift+Arrow.
     for _, direction in ipairs({ "left", "right", "up", "down" }) do
@@ -89,5 +97,5 @@ return function(programs)
     -- Waybar controls and theme picker.
     hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("pkill -x waybar || waybar"))
     hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("$HOME/.config/themes/switch-theme.sh"))
-    hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("$HOME/.config/themes/select-wallpaper.sh"))
+    hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("$HOME/.config/themes/switch-wallpaper.sh"))
 end

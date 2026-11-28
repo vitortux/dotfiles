@@ -9,6 +9,14 @@ fail() {
     exit 1
 }
 
+wallpaper_directory() {
+    case "$1" in
+        /*)  printf '%s\n' "${1%/*}" ;;
+        */*) printf '%s\n' "$theme_dir/${1%/*}" ;;
+        *)   printf '%s\n' "$theme_dir" ;;
+    esac
+}
+
 list_wallpapers() {
     theme_dir=$1
     wallpaper_file="$theme_dir/wallpaper"
@@ -19,11 +27,7 @@ list_wallpapers() {
         source_mode=theme
     elif [ -f "$wallpaper_file" ]; then
         configured=$(cat "$wallpaper_file")
-        case "$configured" in
-            /*) image_dir=${configured%/*} ;;
-            */*) image_dir="$theme_dir/${configured%/*}" ;;
-            *) image_dir=$theme_dir ;;
-        esac
+        image_dir=$(wallpaper_directory "$configured")
         source_mode=external
     else
         return 0
@@ -83,20 +87,13 @@ resolve_wallpaper() {
         fail "Wallpaper não encontrado: $wallpaper_name"
 
     wallpaper_reference=$(cat "$wallpaper_file")
-    case "$wallpaper_reference" in
-        /*) wallpaper_dir=${wallpaper_reference%/*} ;;
-        */*) wallpaper_dir="$theme_dir/${wallpaper_reference%/*}" ;;
-        *) wallpaper_dir=$theme_dir ;;
-    esac
+    wallpaper_dir=$(wallpaper_directory "$wallpaper_reference")
     wallpaper_path="$wallpaper_dir/$wallpaper_name"
 
     [ -f "$wallpaper_path" ] ||
         fail "Wallpaper não encontrado: $wallpaper_name"
 
-    case "$wallpaper_reference" in
-        /*) wallpaper_reference=$wallpaper_path ;;
-        *) wallpaper_reference="$wallpaper_dir/$wallpaper_name" ;;
-    esac
+    wallpaper_reference=$wallpaper_path
 }
 
 main() {
@@ -126,13 +123,11 @@ main() {
 
     resolve_wallpaper "$selected_wallpaper"
 
-    # Lembra a seleção para que o theme switcher restaure este wallpaper.
+    # Só salva a escolha depois que o wallpaper for aplicado.
+    "$themes_root/apply-wallpaper.sh" --file "$wallpaper_path"
     temporary_file="$theme_dir/.wallpaper.$$"
     printf '%s\n' "$wallpaper_reference" > "$temporary_file"
     mv -f "$temporary_file" "$theme_dir/wallpaper"
-
-    # Aplica o wallpaper do tema atual.
-    "$themes_root/apply-wallpaper.sh" --theme "$selected_theme"
 }
 
 main "$@"
