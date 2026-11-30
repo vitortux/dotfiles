@@ -9,12 +9,11 @@ return function(programs)
 
     -- Example binds, see https://wiki.hypr.land/configuring/core/binds/ for more
     hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(programs.terminal))
-    local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close())
-    -- closeWindowBind:set_enabled(false)
+    hl.bind(mainMod .. " + C", hl.dsp.window.close())
     hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
     hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(programs.fileManager))
     hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
-    local templateMenuBind = hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(programs.menu))
+    hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(programs.menu .. " -show drun -show-icons"))
     hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
     hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
 
@@ -59,12 +58,10 @@ return function(programs)
     hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = true })
 
     -- Personal configuration
-    -- Replace the template's menu bind without leaving a duplicate shortcut.
-    templateMenuBind:set_enabled(false)
-
-    -- Rofi launcher on Super+Space (the template uses Super+R).
-    hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(programs.menu .. " -show drun -show-icons"))
     hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("hyprlock"))
+    -- Main packages: networkmanager, networkmanager-openconnect, network-manager-applet, gnome-keyring.
+    -- gnome-keyring stores/unlocks the VPN password for automatic connection.
+    hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("if nmcli -g NAME connection show --active | grep -Fxq 'SSL Prodesp'; then nmcli connection down id 'SSL Prodesp'; else nmcli connection up id 'SSL Prodesp'; fi"))
     hl.bind(mainMod .. " + D", function()
         local discord = hl.get_window("class:^[Dd]iscord$")
         if discord then
@@ -74,13 +71,13 @@ return function(programs)
         end
     end)
 
-    -- Swap windows with Super+Shift+Arrow.
+    -- Swap windows with Super + Shift + Arrow.
     for _, direction in ipairs({ "left", "right", "up", "down" }) do
         local short_direction = ({ left = "l", right = "r", up = "u", down = "d" })[direction]
         hl.bind(mainMod .. " + SHIFT + " .. direction, hl.dsp.window.swap({ direction = short_direction }))
     end
 
-    -- Group controls. The original config also assigns Super+Arrows to these
+    -- Group controls. The original config also assigns Super + Arrows to these
     -- actions, alongside the focus bindings above.
     hl.bind(mainMod .. " + G", hl.dsp.group.toggle())
     hl.bind("ALT + Tab", hl.dsp.group.next())
