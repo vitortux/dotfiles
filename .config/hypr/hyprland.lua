@@ -12,17 +12,14 @@
 -- Section structure and base settings are based on:
 -- https://github.com/hyprwm/Hyprland/blob/main/example/hyprland.lua
 -- Personal settings are labelled in their corresponding modules.
-local home = os.getenv("HOME")
-local active_theme = dofile(home .. "/.config/themes/current/hypr/theme.lua")
-
 require("modules.monitors")
 local programs = require("modules.my_programs")
 require("modules.autostart")
 require("modules.environment_variables")
 require("modules.permissions")
-require("modules.look_and_feel")(active_theme.overrides)
+require("modules.look_and_feel")
 require("modules.misc")
 require("modules.layers")
 require("modules.input")
 require("modules.keybindings")(programs)
-require("modules.windows_and_workspaces")(active_theme.layer_rules)
+require("modules.windows_and_workspaces")
